@@ -1,0 +1,33 @@
+
+.company-marker__dot {
+  fill: #dc2626;
+  stroke: #fff;
+  stroke-width: 2;
+  cursor: pointer;
+}
+
+.company-popup {
+  display: none;
+  box-sizing: border-box;
+  width: 220px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #fff;
+  color: #17211d;
+  box-shadow: 0 2px 12px #0003;
+  font-size: 12px;
+  text-align: left;
+}
+
+.company-marker:hover .company-popup,
+.company-marker:focus-within .company-popup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.company-popup a {
+  color: #176b50;
+  font-weight: 700;
+  text-decoration: underline;
+}
