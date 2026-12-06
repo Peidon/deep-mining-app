@@ -25,12 +25,15 @@ type CompanyResponse = { company_list?: Company[] };
 const geoUrl = `${import.meta.env.BASE_URL}australia-states.geojson`;
 const width = 800;
 const height = 600;
+const minZoom = 1;
+const maxZoom = 8;
 
 const MiningMap = () => {
   const [geography, setGeography] = useState<FeatureCollection | null>(null);
   const [companies, setCompanies] = useState<Company[]>([]);
   const [mapError, setMapError] = useState<string | null>(null);
   const [companyError, setCompanyError] = useState<string | null>(null);
+  const [view, setView] = useState({ scale: 1, x: 0, y: 0 });
 
   useEffect(() => {
     fetch(geoUrl)
@@ -105,45 +108,75 @@ const MiningMap = () => {
         role="region"
         aria-label="Map of Australian states and territories"
         style={{ display: "block", width: "100%", height: "auto" }}
+        onWheel={(event) => {
+          event.preventDefault();
+          const bounds = event.currentTarget.getBoundingClientRect();
+          const cursorX =
+            ((event.clientX - bounds.left) / bounds.width) * width;
+          const cursorY =
+            ((event.clientY - bounds.top) / bounds.height) * height;
+          const zoomFactor = Math.exp(-event.deltaY * 0.002);
+
+          setView((current) => {
+            const scale = Math.min(
+              maxZoom,
+              Math.max(minZoom, current.scale * zoomFactor),
+            );
+            const ratio = scale / current.scale;
+
+            return {
+              scale,
+              x: cursorX - (cursorX - current.x) * ratio,
+              y: cursorY - (cursorY - current.y) * ratio,
+            };
+          });
+        }}
       >
-        <Geographies geography={geography}>
-          {({ geographies }) =>
-            geographies.map((geo) => (
-              <Geography
-                key={geo.rsmKey}
-                geography={geo}
-                fill="#77a192ff"
-                stroke="#b5b3b3ff"
-                strokeWidth={0.5}
-              />
-            ))
-          }
-        </Geographies>
-        {companies.map((company) => (
-          <Marker
-            key={company.id}
-            coordinates={[company.longitude, company.latitude]}
-          >
-            <g className="company-marker">
-              <title>{`${company.stock_code}: ${company.Company_name}`}</title>
-              <circle className="company-marker__dot" r={3} />
-              <foreignObject x={4} y={-58} width={230} height={110}>
-                <div className="company-popup">
-                  <a
-                    href={company.website}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`Open ${company.stock_code} website`}
-                  >
-                    {company.stock_code}
-                  </a>
-                  <strong>{company.Company_name}</strong>
-                  <span>{company.address}</span>
-                </div>
-              </foreignObject>
-            </g>
-          </Marker>
-        ))}
+        {/* Zoom the map and markers together; marker contents compensate below. */}
+        <g transform={`translate(${view.x} ${view.y}) scale(${view.scale})`}>
+          <Geographies geography={geography}>
+            {({ geographies }) =>
+              geographies.map((geo) => (
+                <Geography
+                  key={geo.rsmKey}
+                  geography={geo}
+                  fill="#77a192ff"
+                  stroke="#b5b3b3ff"
+                  strokeWidth={0.5}
+                />
+              ))
+            }
+          </Geographies>
+          {companies.map((company) => (
+            <Marker
+              key={company.id}
+              coordinates={[company.longitude, company.latitude]}
+            >
+              {/* Inverse scale keeps marker and popup screen sizes constant. */}
+              <g
+                className="company-marker"
+                transform={`scale(${1 / view.scale})`}
+              >
+                <title>{`${company.stock_code}: ${company.Company_name}`}</title>
+                <circle className="company-marker__dot" r={3} />
+                <foreignObject x={4} y={-58} width={230} height={110}>
+                  <div className="company-popup">
+                    <a
+                      href={company.website}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Open ${company.stock_code} website`}
+                    >
+                      {company.stock_code}
+                    </a>
+                    <strong>{company.Company_name}</strong>
+                    <span>{company.address}</span>
+                  </div>
+                </foreignObject>
+              </g>
+            </Marker>
+          ))}
+        </g>
       </ComposableMap>
     </div>
   );
