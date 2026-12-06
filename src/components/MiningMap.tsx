@@ -126,8 +126,8 @@ const MiningMap = () => {
           >
             <g className="company-marker">
               <title>{`${company.stock_code}: ${company.Company_name}`}</title>
-              <circle className="company-marker__dot" r={7} />
-              <foreignObject x={12} y={-58} width={230} height={110}>
+              <circle className="company-marker__dot" r={3} />
+              <foreignObject x={4} y={-58} width={230} height={110}>
                 <div className="company-popup">
                   <a
                     href={company.website}
