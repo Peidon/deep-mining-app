@@ -1,11 +1,7 @@
-import MiningMap from "./components/MiningMap";
+import GeoView from "./pages/geo_view";
 
 function App() {
-  return (
-    <div>
-      <MiningMap />
-    </div>
-  );
+  return <GeoView />;
 }
 
 export default App;

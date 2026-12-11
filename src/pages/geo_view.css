@@ -1,0 +1,353 @@
+#root {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+
+.geo-view {
+  min-height: 100vh;
+  color: #4b4a56;
+  background: #f8f9fc;
+  color-scheme: light;
+  font-family: Inter, Roboto, "Segoe UI", Arial, sans-serif;
+}
+
+.geo-view,
+.geo-view * {
+  box-sizing: border-box;
+}
+
+.geo-view__header {
+  display: flex;
+  min-height: 106px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 10px 2vw;
+  border-bottom: 2px solid #c5d8d8;
+  background: #078d91;
+  color: #fff;
+}
+
+.geo-view__brand {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 22px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.geo-view__brand-mark {
+  position: relative;
+  display: grid;
+  width: 78px;
+  height: 78px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 2px solid rgb(255 255 255 / 92%);
+  border-radius: 50%;
+  outline: 1px solid rgb(255 255 255 / 65%);
+  outline-offset: -7px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.geo-view__brand-mark::before,
+.geo-view__brand-mark::after {
+  position: absolute;
+  width: 43px;
+  height: 18px;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 50%;
+  content: "";
+  transform: rotate(-28deg);
+}
+
+.geo-view__brand-mark::after {
+  width: 32px;
+  height: 10px;
+  transform: rotate(28deg);
+}
+
+.geo-view__brand-mark span {
+  position: relative;
+  z-index: 1;
+  padding: 2px 3px;
+  background: #078d91;
+}
+
+.geo-view__brand-name {
+  font-size: clamp(18px, 1.35vw, 31px);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.geo-view__nav {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: clamp(22px, 3.2vw, 80px);
+}
+
+.geo-view__nav a {
+  padding: 8px 0 7px;
+  border-bottom: 4px solid transparent;
+  color: #fff;
+  font-size: clamp(16px, 1.25vw, 28px);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.geo-view__nav a:hover,
+.geo-view__nav a:focus-visible {
+  border-bottom-color: rgb(255 255 255 / 75%);
+}
+
+.geo-view__nav a[aria-current="page"] {
+  border-bottom-color: #fff;
+}
+
+.geo-view__main {
+  padding: 26px 1.05vw 36px;
+}
+
+.geo-view__main h1 {
+  margin: 0 0 30px;
+  color: #48465f;
+  font-size: clamp(38px, 3.1vw, 60px);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.geo-view__workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.2vw;
+}
+
+.geo-view__filters,
+.geo-view__map {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #d5d7da;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(25 36 48 / 4%);
+}
+
+.geo-view__filters {
+  padding: 25px 21px 22px;
+}
+
+.geo-view__filters h2 {
+  margin: 0 0 15px;
+  color: #a82f24;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.geo-view__form {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+  gap: 14px 12px;
+}
+
+.geo-view__field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.geo-view__field label {
+  color: #4e4e51;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.geo-view__field input,
+.geo-view__field select {
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 14px;
+  border: 1px solid #c8cdd2;
+  border-radius: 6px;
+  background: #fbfcfd;
+  color: #4c5158;
+  font: inherit;
+  font-size: 18px;
+}
+
+.geo-view__field input:focus,
+.geo-view__field select:focus {
+  border-color: #078d91;
+  outline: 3px solid rgb(7 141 145 / 18%);
+}
+
+.geo-view__field p {
+  min-height: 20px;
+  margin: 0;
+  color: #aeb1b5;
+  font-size: 13px;
+}
+
+.geo-view__field--company {
+  grid-column: 1 / 9;
+}
+
+.geo-view__field--sample-type {
+  grid-column: 9 / 13;
+}
+
+.geo-view__field--tenement {
+  grid-column: 1 / 4;
+}
+
+.geo-view__field--mapsheet {
+  grid-column: 7 / 13;
+}
+
+.geo-view__field--report,
+.geo-view__field--sample-id {
+  grid-column: span 6;
+}
+
+.geo-view__actions {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 12px;
+  padding-top: 5px;
+}
+
+.geo-view__actions button {
+  min-height: 44px;
+  padding: 9px 17px;
+  border: 1px solid #078d91;
+  border-radius: 5px;
+  background: #078d91;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.geo-view__actions button[type="reset"] {
+  background: #fff;
+  color: #087f83;
+}
+
+.geo-view__actions button:hover {
+  filter: brightness(0.94);
+}
+
+.geo-view__map .mining-map {
+  width: 100%;
+  height: min(75vh, 720px);
+  min-height: 580px;
+}
+
+.geo-view__map .mining-map__canvas {
+  border-radius: 8px;
+}
+
+@media (max-width: 1100px) {
+  .geo-view__header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 20px 0;
+  }
+
+  .geo-view__brand-mark {
+    width: 62px;
+    height: 62px;
+  }
+
+  .geo-view__nav {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 28px;
+  }
+
+  .geo-view__main {
+    padding: 24px 20px;
+  }
+
+  .geo-view__workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .geo-view__map .mining-map {
+    height: min(72vh, 680px);
+    min-height: 480px;
+  }
+}
+
+@media (max-width: 600px) {
+  .geo-view__header {
+    padding-inline: 14px;
+  }
+
+  .geo-view__brand {
+    gap: 12px;
+  }
+
+  .geo-view__brand-mark {
+    width: 52px;
+    height: 52px;
+    font-size: 11px;
+  }
+
+  .geo-view__brand-name {
+    font-size: 16px;
+  }
+
+  .geo-view__nav {
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .geo-view__nav a {
+    font-size: 13px;
+  }
+
+  .geo-view__main {
+    padding: 20px 12px;
+  }
+
+  .geo-view__main h1 {
+    margin-bottom: 20px;
+  }
+
+  .geo-view__filters {
+    padding: 18px 14px;
+  }
+
+  .geo-view__form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .geo-view__field--company,
+  .geo-view__field--sample-type,
+  .geo-view__field--tenement,
+  .geo-view__field--mapsheet,
+  .geo-view__field--report,
+  .geo-view__field--sample-id {
+    grid-column: 1 / -1;
+  }
+
+  .geo-view__map .mining-map {
+    height: 58vh;
+    min-height: 400px;
+  }
+}

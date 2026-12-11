@@ -1,13 +1,15 @@
+import { useEffect, useState } from "react";
 import {
-  ComposableMap,
-  Geographies,
-  Geography,
-  Marker,
-} from "react-simple-maps";
-import { useEffect, useMemo, useState } from "react";
-import { geoMercator } from "d3-geo";
+  CircleMarker,
+  GeoJSON,
+  MapContainer,
+  TileLayer,
+  Tooltip,
+} from "react-leaflet";
+import type { LatLngBoundsExpression } from "leaflet";
 import type { FeatureCollection } from "geojson";
 import { getCompanyList } from "../services/api";
+import "leaflet/dist/leaflet.css";
 import "./MiningMap.css";
 
 type Company = {
@@ -23,50 +25,54 @@ type Company = {
 type CompanyResponse = { company_list?: Company[] };
 
 const geoUrl = `${import.meta.env.BASE_URL}australia-states.geojson`;
-const width = 800;
-const height = 600;
-const minZoom = 1;
-const maxZoom = 8;
+const australiaBounds: LatLngBoundsExpression = [
+  [-45, 112],
+  [-9, 155],
+];
+const companyCodes = [
+  "VAL",
+  "BC8",
+  "WTM",
+  "GXY",
+  "RRL",
+  "BHP",
+  "RIO",
+  "FMG",
+  "GGR",
+  "NST",
+  "SFR",
+  "MCR",
+  "AIM",
+  "GPR",
+  "LRS",
+  "NCM",
+  "RSG",
+  "S32",
+  "WPL",
+];
 
 const MiningMap = () => {
   const [geography, setGeography] = useState<FeatureCollection | null>(null);
   const [companies, setCompanies] = useState<Company[]>([]);
   const [mapError, setMapError] = useState<string | null>(null);
   const [companyError, setCompanyError] = useState<string | null>(null);
-  const [view, setView] = useState({ scale: 1, x: 0, y: 0 });
 
   useEffect(() => {
-    fetch(geoUrl)
+    const controller = new AbortController();
+
+    fetch(geoUrl, { signal: controller.signal })
       .then((response) => {
         if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
+          throw new Error(`Map request failed (${response.status})`);
         }
-        return response.json();
+        return response.json() as Promise<FeatureCollection>;
       })
-      .then((data: FeatureCollection) => setGeography(data))
-      .catch((error) => setMapError(error.message));
+      .then(setGeography)
+      .catch((error: Error) => {
+        if (!controller.signal.aborted) setMapError(error.message);
+      });
 
-    getCompanyList([
-      "VAL",
-      "BC8",
-      "WTM",
-      "GXY",
-      "RRL",
-      "BHP",
-      "RIO",
-      "FMG",
-      "GGR",
-      "NST",
-      "SFR",
-      "MCR",
-      "AIM",
-      "GPR",
-      "LRS",
-      "NCM",
-      "RSG",
-      "S32",
-      "WPL",
-    ])
+    getCompanyList(companyCodes)
       .then((data: CompanyResponse) => {
         if (data.company_list) {
           setCompanies(data.company_list);
@@ -74,111 +80,93 @@ const MiningMap = () => {
           setCompanyError("No company list found in the response.");
         }
       })
-      .catch((error) => setCompanyError(error.message));
+      .catch((error: Error) => setCompanyError(error.message));
+
+    return () => controller.abort();
   }, []);
 
-  // Fit the actual boundaries, including islands, instead of guessing a scale.
-  const projection = useMemo(
-    () =>
-      geography &&
-      geoMercator().fitExtent(
-        [
-          [24, 24],
-          [width - 24, height - 24],
-        ],
-        geography,
-      ),
-    [geography],
-  );
-
-  if (mapError)
-    return <p role="alert">Unable to load the Australian map: {mapError}</p>;
-  if (!geography || !projection)
-    return <p role="status">Loading Australian map…</p>;
-
   return (
-    <div className="mining-map">
+    <section className="mining-map" aria-label="Australian mining companies">
       {companyError && (
-        <p role="alert">Unable to load companies: {companyError}</p>
+        <p className="mining-map__error" role="alert">
+          Unable to load companies: {companyError}
+        </p>
       )}
-      <ComposableMap
-        width={width}
-        height={height}
-        projection={projection}
-        role="region"
-        aria-label="Map of Australian states and territories"
-        style={{ display: "block", width: "100%", height: "auto" }}
-        onWheel={(event) => {
-          event.preventDefault();
-          const bounds = event.currentTarget.getBoundingClientRect();
-          const cursorX =
-            ((event.clientX - bounds.left) / bounds.width) * width;
-          const cursorY =
-            ((event.clientY - bounds.top) / bounds.height) * height;
-          const zoomFactor = Math.exp(-event.deltaY * 0.002);
-
-          setView((current) => {
-            const scale = Math.min(
-              maxZoom,
-              Math.max(minZoom, current.scale * zoomFactor),
-            );
-            const ratio = scale / current.scale;
-
-            return {
-              scale,
-              x: cursorX - (cursorX - current.x) * ratio,
-              y: cursorY - (cursorY - current.y) * ratio,
-            };
-          });
-        }}
+      {mapError && (
+        <p className="mining-map__error" role="alert">
+          Unable to load state boundaries: {mapError}
+        </p>
+      )}
+      {!geography && !mapError && (
+        <p className="mining-map__loading" role="status">
+          Loading state boundaries…
+        </p>
+      )}
+      <MapContainer
+        bounds={australiaBounds}
+        boundsOptions={{ padding: [16, 16] }}
+        minZoom={4}
+        maxZoom={17}
+        maxBounds={australiaBounds}
+        maxBoundsViscosity={1}
+        scrollWheelZoom
+        className="mining-map__canvas"
       >
-        {/* Zoom the map and markers together; marker contents compensate below. */}
-        <g transform={`translate(${view.x} ${view.y}) scale(${view.scale})`}>
-          <Geographies geography={geography}>
-            {({ geographies }) =>
-              geographies.map((geo) => (
-                <Geography
-                  key={geo.rsmKey}
-                  geography={geo}
-                  fill="#77a192ff"
-                  stroke="#b5b3b3ff"
-                  strokeWidth={0.5}
-                />
-              ))
-            }
-          </Geographies>
-          {companies.map((company) => (
-            <Marker
-              key={company.id}
-              coordinates={[company.longitude, company.latitude]}
+        <TileLayer
+          url="https://tile.opentopomap.org/{z}/{x}/{y}.png"
+          minZoom={3}
+          maxZoom={17}
+          attribution='Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, SRTM | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)'
+        />
+
+        {geography && (
+          <GeoJSON
+            data={geography}
+            style={{ color: "#586b62", weight: 1, fillOpacity: 0 }}
+          />
+        )}
+
+        {companies.map((company) => (
+          <CircleMarker
+            key={company.id}
+            center={[company.latitude, company.longitude]}
+            radius={4}
+            pathOptions={{
+              className: "company-marker-dot",
+              color: "#ffffff",
+              weight: 1,
+              fillColor: "#dc2626",
+              fillOpacity: 1,
+            }}
+          >
+            <Tooltip
+              direction="top"
+              offset={[0, -5]}
+              opacity={1}
+              interactive
+              className="company-tooltip"
             >
-              {/* Inverse scale keeps marker and popup screen sizes constant. */}
-              <g
-                className="company-marker"
-                transform={`scale(${1 / view.scale})`}
-              >
-                <title>{`${company.stock_code}: ${company.Company_name}`}</title>
-                <circle className="company-marker__dot" r={3} />
-                <foreignObject x={4} y={-58} width={230} height={110}>
-                  <div className="company-popup">
-                    <a
-                      href={company.website}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={`Open ${company.stock_code} website`}
-                    >
-                      {company.stock_code}
-                    </a>
-                    <strong>{company.Company_name}</strong>
-                    <span>{company.address}</span>
-                  </div>
-                </foreignObject>
-              </g>
-            </Marker>
-          ))}
-        </g>
-      </ComposableMap>
-    </div>
+              <div className="company-tooltip__content">
+                {company.website ? (
+                  <a
+                    href={company.website}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`Open ${company.stock_code} website`}
+                  >
+                    {company.stock_code}
+                  </a>
+                ) : (
+                  <strong>{company.stock_code}</strong>
+                )}
+                <strong>{company.Company_name}</strong>
+                {company.address && <span>{company.address}</span>}
+              </div>
+            </Tooltip>
+          </CircleMarker>
+        ))}
+      </MapContainer>
+    </section>
   );
 };
 
